@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tic Tac Toe </title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/js-confetti@latest/dist/js-confetti.browser.js"></script>
+</head>
+
+<body>
+  <!-- Profile Button -->
+  <button id="profileBtn" class="icon-profile" aria-label="User Profile" title="User Profile">👤</button>
+  <!-- Profile Modal -->
+  <div id="profilePanel" class="profile-modal hidden">
+    <h3 class="profile-title">Player Profile</h3>
+    <label class="profile-label" for="profileNameInput">Enter Profile Name:</label>
+    <input id="profileNameInput" class="profile-input" type="text" maxlength="15" placeholder="Guest" />
+    <div class="profile-actions">
+      <button id="saveProfileBtn" class="profile-save">Save</button>
+      <button id="closeProfileBtn" class="profile-close">Close</button>
+    </div>
+  </div>
+  <!-- Welcome & Mode -->
+  <div id="welcomeHeader">
+    <h2>Welcome to</h2>
+    <h1 id="gameMainTitle">Tic Tac Toe </h1>
+  </div>
+  <div id="modeSelectionWrapper">
+    <h2>Select Game Mode</h2>
+    <button id="multiplayerBtn">Multiplayer</button>
+    <button id="vsComputerBtn">Vs Computer</button>
+  </div>
+  <!-- Sidebar -->
+  <div id="sidebarToggle" class="sidebar-toggle">☰</div>
+  <aside class="sidebar" id="sidebarMenu">
+    <nav class="sidebar-nav">
+      <button class="sidebar-btn" id="settingsBtn">⚙️ Settings</button>
+      <button class="sidebar-btn" id="difficultyBtn">🧠 Difficulty</button>
+      <button class="sidebar-btn" id="timedBtn">⏱️ Timed Mode</button>
+      <button class="sidebar-btn" id="rulesBtn">📘 How to Play</button>
+      <button class="sidebar-btn" id="aboutBtn">ℹ️ About</button>
+      <button class="sidebar-btn" id="feedbackBtn">📝 Feedback</button>
+    </nav>
+  </aside>
+  <div class="center-content">
+    <div id="formWrapper" style="display:none">
+      <h1>Tic Tac Toe </h1>
+      <label for="player1Input">Player 1 Name (X)</label>
+      <input id="player1Input" placeholder="Enter Player 1 Name" autocomplete="off" />
+      <label for="player2Input">Player 2 Name (O)</label>
+      <input id="player2Input" placeholder="Enter Player 2 Name" autocomplete="off" />
+      <label for="boardSizeSelect">Board Size</label>
+      <select id="boardSizeSelect">
+        <option value="3" selected>3 × 3</option>
+        <option value="4">4 × 4</option>
+        <option value="5">5 × 5</option>
+      </select>
+      <button id="startGameBtn" disabled>Start</button>
+    </div>
+    <div id="splashBox" style="display:none; flex-direction: column; align-items:center;">
+      <h2 id="playerInfo" style="margin-bottom: 15px;"></h2>
+      <div class="countdown-timer" aria-live="polite" aria-atomic="true">
+        <svg class="timer-svg" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="40" stroke="#04fff9" stroke-width="8" fill="none" opacity="0.27" />
+          <circle id="timerCircle" cx="50" cy="50" r="40" stroke="#00ffd8" stroke-width="7" fill="none"
+            stroke-linecap="round"
+            style="stroke-dasharray:251; stroke-dashoffset:0; transition:stroke-dashoffset 1s linear" />
+        </svg>
+        <span id="timerText">3</span>
+      </div>
+    </div>
+    <div id="gameScreen" style="display:none; flex-direction: column; align-items: center;">
+      <div id="gameTitle"></div>
+      <div class="board-wrapper">
+        <div id="game" class="game"></div>
+      </div>
+      <div id="message"></div>
+    </div>
+  </div>
+  <!-- Result Modal -->
+  <div id="resultModal" class="result-modal" style="display:none">
+    <div class="result-modal-content">
+      <div id="resultText" class="result-title"></div>
+      <div id="confetti"></div>
+      <div class="result-buttons">
+        <button id="replayBtn" class="result-btn">Replay</button>
+        <button id="quitBtn" class="result-btn">Quit</button>
+      </div>
+    </div>
+  </div>
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal hidden" tabindex="-1" role="dialog" aria-modal="true"
+    aria-labelledby="confirmTitle" style="display: none;">
+    <div class="modal-content" role="document" style="background: #222b3a; padding: 2.5em; border-radius: 28px;">
+      <h2 id="confirmTitle"
+        style="color: #ff4466; font-family: 'Orbitron', monospace; font-size: 2.25rem; text-align: center; margin-bottom: 1em;">
+        Give Up?</h2>
+      <div style="display: flex; justify-content: center; gap: 2rem; margin-top: 2rem;">
+        <button id="backBtn"
+          style="background: #444; border: none; border-radius: 30px; padding: 0.8em 2.8em; font-family: 'Orbitron', monospace; font-size: 1.2rem; color: #eee; cursor: pointer;">Back</button>
+        <button id="confirmBtn"
+          style="background: #ff3456; border: none; border-radius: 30px; padding: 0.8em 2.8em; font-family: 'Orbitron', monospace; font-size: 1.2rem; color: #fff; cursor: pointer;">Sure</button>
+      </div>
+    </div>
+  </div>
+  <!-- How to Play Modal -->
+  <div id="howToPlayModal" class="modal hidden">
+    <div class="modal-content how2play-content">
+      <h2 class="howto-title">How to Play <span style="font-size:1.2em;">🎮</span></h2>
+      <ul class="howto-list">
+        <li>Choose <b>Multiplayer</b> to play with a friend, or <b>Vs Computer</b> to challenge the AI.</li>
+        <li>Enter player names (or use default) and select the <b>grid size</b> for multiplayer, or <b>difficulty</b>
+          for computer mode.</li>
+        <li>The game will start with X going first. Players or computer take turns clicking an empty cell.</li>
+        <li>The first to align their symbol (<b>X</b> or <b>O</b>) in a row, column, or diagonal wins.</li>
+        <li>If all cells are filled and no one wins, it’s a <b>tie</b>.</li>
+        <li>Click <b>Replay</b> to play again or <b>Quit</b> to return to the start.</li>
+      </ul>
+      <button id="closeHowToPlay" class="modal-close-btn">Close</button>
+    </div>
+  </div>
+  <!-- About Modal -->
+  <div id="aboutModal" class="modal hidden">
+    <div class="modal-content about-content">
+      <h2 class="about-title">About This Game <span style="font-size:1.1em;">⚡</span></h2>
+      <div class="about-main">
+        <p>
+          <b>Tic Tac Toe</b> is a fully responsive, modern web game created for classic fun &amp; smooth user
+          experience.<br>
+          Play against a friend in Multiplayer mode or challenge an AI with multiple difficulty levels.<br>
+          Enjoy glowing visuals, sound effects, and confetti when you win!
+        </p>
+        <ul>
+          <li>Developed with <b>HTML, CSS, and JavaScript</b></li>
+          <li>Made by <b>Trishit Karmakar</b></li>
+          <li>Source code and design for educational use</li>
+          <li>Version: <b>1.0.0</b></li>
+        </ul>
+      </div>
+      <button id="closeAboutBtn" class="modal-close-btn">Close</button>
+    </div>
+  </div>
+  <script>
+    // UI elements
+    const modeSelectionWrapper = document.getElementById("modeSelectionWrapper");
+    const multiplayerBtn = document.getElementById("multiplayerBtn");
+    const vsComputerBtn = document.getElementById("vsComputerBtn");
+    const player1Input = document.getElementById("player1Input");
+    const player2Input = document.getElementById("player2Input");
+    const boardSizeSelect = document.getElementById("boardSizeSelect");
+    const startGameBtn = document.getElementById("startGameBtn");
+    const formWrapper = document.getElementById("formWrapper");
+    const splashBox = document.getElementById("splashBox");
+    const playerInfo = document.getElementById("playerInfo");
+    const timerText = document.getElementById("timerText");
+    const timerCircle = document.getElementById("timerCircle");
+    const gameScreen = document.getElementById("gameScreen");
+    const gameTitle = document.getElementById("gameTitle");
+    const game = document.getElementById("game");
+    const message = document.getElementById("message");
+    const boardWrapper = document.querySelector(".board-wrapper");
+
+    // Modal Elements
+    const resultModal = document.getElementById("resultModal");
+    const resultText = document.getElementById("resultText");
+    const replayBtn = document.getElementById("replayBtn");
+    const quitBtn = document.getElementById("quitBtn");
+    const jsConfetti = new JSConfetti();
+
+    // Sidebar
+    const sidebarToggle = document.getElementById("sidebarToggle");
+    const sidebarMenu = document.getElementById("sidebarMenu");
+
+    // Profile Elements
+    const profileBtn = document.getElementById('profileBtn');
+    const profilePanel = document.getElementById('profilePanel');
+    const profileNameInput = document.getElementById('profileNameInput');
+    const saveProfileBtn = document.getElementById('saveProfileBtn');
+    const closeProfileBtn = document.getElementById('closeProfileBtn');
+
+    // Settings Elements
+    const settingsBtn = document.getElementById("settingsBtn");
+    const settingsPanel = document.getElementById("settingsPanel");
+    const enableHintsSelect = document.getElementById("enableHintsSelect");
+    const soundSelect = document.getElementById("soundSelect");
+    const autoRestartSelect = document.getElementById("autoRestartSelect");
+    const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+    const cancelSettingsBtn = document.getElementById("cancelSettingsBtn");
+    const quitBtnSettings = document.getElementById("quitBtnSettings");
+
+    // How To Play Modal
+    const rulesBtn = document.getElementById("rulesBtn");
+    const howToPlayModal = document.getElementById("howToPlayModal");
+    const closeHowToPlay = document.getElementById("closeHowToPlay");
+
+    // About Modal
+    const aboutBtn = document.getElementById("aboutBtn");
+    const aboutModal = document.getElementById("aboutModal");
+    const closeAboutBtn = document.getElementById("closeAboutBtn");
+
+    // Game variables
+    let soundMuted = false;
+    let musicStarted = false;
+    let gameMode = "";
+    let countdown = 3;
+    const circleDash = 251;
+    let countdownInterval;
+    let board = [];
+    let currentPlayer = "X";
+    let gameActive = false;
+    let boxes = [];
+    let playerNames = {};
+
+    // Audio Setup
+    const backgroundMusic = new Audio("sounds/background-music.mp3");
+    backgroundMusic.loop = true;
+    backgroundMusic.volume = 1;
+    const gameStartMusic = new Audio("sounds/gamestart-music.mp3");
+    gameStartMusic.loop = true;
+    gameStartMusic.volume = 1;
+    const playerXSound = new Audio("sounds/PlayerX.mp3");
+    playerXSound.volume = 0.7;
+    const playerOSound = new Audio("sounds/PlayerO.mp3");
+    playerOSound.volume = 0.7;
+    const menubarMusic = new Audio("sounds/menubar-music.mp3");
+    menubarMusic.loop = true;
+    menubarMusic.volume = 1;
+
+    function stopAllExcept(except) {
+      [backgroundMusic, gameStartMusic, menubarMusic, playerXSound, playerOSound].forEach((audio) => {
+        if (audio !== except) {
+          audio.pause();
+          if (audio !== playerXSound && audio !== playerOSound) audio.currentTime = 0;
+        }
+      });
+    }
+    function playBackgroundMusic() {
+      if (!soundMuted) {
+        stopAllExcept(backgroundMusic);
+        backgroundMusic.play();
+        musicStarted = true;
+      }
+    }
+    function stopBackgroundMusic() { backgroundMusic.pause(); }
+    function playGameStartMusic() {
+      if (!soundMuted) {
+        stopAllExcept(gameStartMusic);
+        gameStartMusic.play();
+      }
+    }
+    function playPlayerSound(player) {
+      if (soundMuted) return;
+      if (player === "X") {
+        playerXSound.currentTime = 0;
+        playerXSound.play();
+      } else {
+        playerOSound.currentTime = 0;
+        playerOSound.play();
+      }
+    }
+    function playMenuMusic() {
+      if (soundMuted) return;
+      stopAllExcept(menubarMusic);
+      menubarMusic.play();
+      menubarMusic.onended = () => {
+        if (!soundMuted && musicStarted) playBackgroundMusic();
+      };
+    }
+    function pauseMenuMusic() { menubarMusic.pause(); }
+    function setSoundMute(mute) {
+      soundMuted = mute;
+      if (soundMuted) {
+        stopAllExcept(null);
+      } else if (musicStarted) {
+        playBackgroundMusic();
+      }
+    }
+
+    // Music initialization on user interaction
+    function initMusic() {
+      if (!musicStarted && !soundMuted) {
+        playBackgroundMusic();
+        musicStarted = true;
+      }
+      document.removeEventListener("mousedown", initMusic);
+      document.removeEventListener("keydown", initMusic);
+      document.removeEventListener("touchstart", initMusic);
+    }
+    document.addEventListener("mousedown", initMusic);
+    document.addEventListener("keydown", initMusic);
+    document.addEventListener("touchstart", initMusic);
+
+    // -------------------- SIDEBAR / MENU ------------------------
+    sidebarToggle.addEventListener("click", (e) => {
+      const opening = !sidebarMenu.classList.contains("open");
+      sidebarMenu.classList.toggle("open");
+      if (soundMuted) return;
+      if (opening) {
+        stopBackgroundMusic();
+        playMenuMusic();
+      } else {
+        pauseMenuMusic();
+        if (musicStarted) playBackgroundMusic();
+      }
+      e.stopPropagation();
+    });
+    document.addEventListener("click", (e) => {
+      if (
+        sidebarMenu.classList.contains("open") &&
+        !sidebarMenu.contains(e.target) &&
+        !sidebarToggle.contains(e.target)
+      ) {
+        sidebarMenu.classList.remove("open");
+        if (!soundMuted) {
+          pauseMenuMusic();
+          if (musicStarted) playBackgroundMusic();
+        }
+      }
+    });
+
+    // -------------------- FORM LOGIC ----------------------------
+    function updateButtonState() {
+      startGameBtn.disabled = !(player1Input.value.trim() && player2Input.value.trim());
+    }
+    multiplayerBtn.addEventListener("click", () => {
+      gameMode = "pvp";
+      modeSelectionWrapper.style.display = "none";
+      formWrapper.style.display = "flex";
+      player2Input.disabled = false;
+      player2Input.value = "";
+      startGameBtn.disabled = true;
+    });
+    vsComputerBtn.addEventListener("click", () => {
+      gameMode = "pvc";
+      modeSelectionWrapper.style.display = "none";
+      formWrapper.style.display = "flex";
+      player2Input.value = "Computer";
+      player2Input.disabled = true;
+      startGameBtn.disabled = !player1Input.value.trim();
+    });
+    player1Input.addEventListener("input", () => {
+      if (gameMode === "pvc") {
+        startGameBtn.disabled = !player1Input.value.trim();
+      } else updateButtonState();
+    });
+    player2Input.addEventListener("input", () => {
+      if (gameMode === "pvp") updateButtonState();
+    });
+
+    // -------------------- GAME START COUNTDOWN --------------------
+    startGameBtn.addEventListener("click", () => {
+      playGameStartMusic();
+      const playerX = player1Input.value.trim();
+      const playerO = gameMode === "pvc" ? "Computer" : player2Input.value.trim();
+      const size = parseInt(boardSizeSelect.value);
+
+      formWrapper.style.display = "none";
+      splashBox.style.display = "flex";
+      playerInfo.textContent = `${playerX} (X) VS ${playerO} (O) - ${size}×${size} Board`;
+      countdown = 3;
+      timerText.textContent = countdown;
+      timerCircle.style.strokeDashoffset = 0;
+
+      updateCircle(countdown);
+      countdownInterval = setInterval(() => {
+        countdown--;
+        updateCircle(countdown);
+        if (countdown <= 0) {
+          clearInterval(countdownInterval);
+          splashBox.style.opacity = 0;
+          setTimeout(() => {
+            splashBox.style.display = "none";
+            splashBox.style.opacity = 1;
+            showGame(playerX, playerO, size);
+          }, 700);
+        }
+      }, 1000);
+    });
+    function updateCircle(timeLeft) {
+      timerText.textContent = timeLeft;
+      timerCircle.style.strokeDashoffset = circleDash - (timeLeft / 3) * circleDash;
+    }
+
+    // -------------------- GAME LOGIC -----------------
+    function showGame(playerX, playerO, size) {
+      gameActive = true;
+      playerNames = { X: playerX, O: playerO };
+      currentPlayer = "X";
+      board = new Array(size * size).fill(null);
+      boxes = [];
+      message.textContent = "";
+      message.className = "";
+      gameScreen.style.display = "flex";
+      gameTitle.textContent = `${playerX} (X) VS ${playerO} (O) - ${size}×${size} Board`;
+      initBoard(size);
+    }
+    function initBoard(size) {
+      game.innerHTML = "";
+      boardWrapper.querySelectorAll(".win-line").forEach((line) => line.remove());
+      game.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+      game.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+      game.style.width = `min(90vw, ${size * 80 + (size - 1) * 12}px)`;
+      game.style.height = game.style.width;
+
+      for (let i = 0; i < size * size; i++) {
+        const box = document.createElement("div");
+        box.className = "box";
+        box.dataset.index = i;
+        game.appendChild(box);
+        boxes.push(box);
+
+        box.addEventListener("click", () => {
+          if (!gameActive || board[i] !== null) return;
+          playPlayerSound(currentPlayer);
+          makeMove(i, currentPlayer, size);
+        });
+      }
+    }
+    function makeMove(i, player, size) {
+      board[i] = player;
+      updateBox(boxes[i], player);
+
+      const winCombo = checkWin(player, size);
+      if (winCombo) {
+        gameActive = false;
+        disableAll();
+        drawWinLine(winCombo, player, size);
+        setTimeout(() => {
+          if (player === 'O' && gameMode === 'pvc') {
+            showResultModal("lose", playerNames['O']);
+          } else {
+            showResultModal("win", playerNames[player]);
+          }
+        }, 1500);
+        return;
+      }
+      if (board.every(cell => cell !== null)) {
+        setTimeout(() => {
+          showResultModal("tie");
+        }, 1500);
+        disableAll();
+        return;
+      }
+      currentPlayer = player === 'X' ? 'O' : 'X';
+      if (gameMode === 'pvc' && currentPlayer === 'O') {
+        setTimeout(() => {
+          computerMove();
+        }, 700);
+      }
+    }
+    function updateBox(box, player) {
+      box.textContent = player;
+      box.classList.remove("x", "o");
+      if (player === "X") box.classList.add("x");
+      else if (player === "O") box.classList.add("o");
+    }
+    function checkWin(player, size) {
+      for (let r = 0; r < size; r++) {
+        let win = true;
+        for (let c = 0; c < size; c++) {
+          if (board[r * size + c] !== player) win = false;
+        }
+        if (win) return Array.from({ length: size }, (_, i) => r * size + i);
+      }
+      for (let c = 0; c < size; c++) {
+        let win = true;
+        for (let r = 0; r < size; r++) {
+          if (board[r * size + c] !== player) win = false;
+        }
+        if (win) return Array.from({ length: size }, (_, i) => i * size + c);
+      }
+      let win = true;
+      let diag1 = [];
+      for (let i = 0; i < size; i++) {
+        if (board[i * size + i] !== player) win = false;
+        diag1.push(i * size + i);
+      }
+      if (win) return diag1;
+      win = true;
+      let diag2 = [];
+      for (let i = 0; i < size; i++) {
+        if (board[i * size + (size - 1 - i)] !== player) win = false;
+        diag2.push(i * size + (size - 1 - i));
+      }
+      if (win) return diag2;
+      return null;
+    }
+    function disableAll() { boxes.forEach((box) => box.classList.add("disabled")); }
+    function drawWinLine(combo, player, size) {
+      const existingLine = boardWrapper.querySelector(".win-line");
+      if (existingLine) existingLine.remove();
+      const wrapperRect = boardWrapper.getBoundingClientRect();
+      const firstBoxRect = boxes[combo[0]].getBoundingClientRect();
+      const lastBoxRect = boxes[combo[combo.length - 1]].getBoundingClientRect();
+      function getRowCol(index) { return { row: Math.floor(index / size), col: index % size }; }
+      const start = getRowCol(combo[0]);
+      const end = getRowCol(combo[combo.length - 1]);
+      let startX, startY, endX, endY;
+      if (start.row === end.row) {
+        startX = firstBoxRect.left - wrapperRect.left + 12;
+        endX = lastBoxRect.right - wrapperRect.left - 12;
+        startY = endY = firstBoxRect.top - wrapperRect.top + firstBoxRect.height / 2;
+      } else if (start.col === end.col) {
+        startX = endX = firstBoxRect.left - wrapperRect.left + firstBoxRect.width / 2;
+        startY = firstBoxRect.top - wrapperRect.top + 12;
+        endY = lastBoxRect.bottom - wrapperRect.top - 12;
+      } else {
+        if (end.row - start.row === end.col - start.col) {
+          startX = firstBoxRect.left - wrapperRect.left + 12;
+          startY = firstBoxRect.top - wrapperRect.top + 12;
+          endX = lastBoxRect.right - wrapperRect.left - 12;
+          endY = lastBoxRect.bottom - wrapperRect.top - 12;
+        } else {
+          startX = firstBoxRect.right - wrapperRect.left - 12;
+          startY = firstBoxRect.top - wrapperRect.top + 12;
+          endX = lastBoxRect.left - wrapperRect.left + 12;
+          endY = lastBoxRect.bottom - wrapperRect.top - 12;
+        }
+      }
+      const length = Math.hypot(endX - startX, endY - startY);
+      const angle = (Math.atan2(endY - startY, endX - startX) * 180) / Math.PI;
+      const line = document.createElement("div");
+      line.className = "win-line";
+      line.classList.add(player.toLowerCase() + "-win");
+      line.style.width = `${length}px`;
+      line.style.left = `${startX}px`;
+      line.style.top = `${startY}px`;
+      line.style.transform = `rotate(${angle}deg)`;
+      boardWrapper.appendChild(line);
+    }
+    // Computer AI
+    function computerMove() {
+      if (!gameActive) return;
+      const size = Math.sqrt(board.length);
+      const freeSpots = board
+        .map((val, idx) => (val === null ? idx : null))
+        .filter((idx) => idx !== null);
+      if (freeSpots.length === 0) return;
+      const selected = freeSpots[Math.floor(Math.random() * freeSpots.length)];
+      playPlayerSound("O");
+      makeMove(selected, "O", size);
+    }
+
+    // Result Modal logic
+    function showResultModal(outcome, playerLabel = "") {
+      let text = "";
+      let resultTitleColor = "#04fff9";
+      if (outcome === "lose" && gameMode === "pvc") {
+        text = "Computer Wins!! You Lose...";
+        resultTitleColor = "#ff4444";
+      } else {
+        switch (outcome) {
+          case "win":
+            text = `${playerLabel} Wins!`;
+            break;
+          case "lose":
+            text = `${playerLabel} Loses!`;
+            resultTitleColor = "#ff4c4c";
+            break;
+          case "tie":
+            text = "It's a Tie!";
+            resultTitleColor = "#ffd966";
+            break;
+          default:
+            text = "Game Over";
+            resultTitleColor = "#fff";
+        }
+      }
+      resultText.textContent = text;
+      resultText.style.color = resultTitleColor;
+      resultModal.style.display = "flex";
+      replayBtn.focus();
+      jsConfetti.addConfetti({ emojis: ['🎊', '✨', '🎉', '💥'], confettiNumber: 70 });
+      setTimeout(() => {
+        document.addEventListener("keydown", escCloseModal);
+        document.addEventListener("mousedown", clickOutsideModal);
+      }, 25);
+    }
+    function escCloseModal(e) {
+      if (e.key === "Escape") closeModal();
+    }
+    function clickOutsideModal(e) {
+      if (!resultModal.querySelector(".result-modal-content").contains(e.target)) {
+        closeModal();
+      }
+    }
+    function closeModal() {
+      resultModal.style.display = "none";
+      document.removeEventListener("keydown", escCloseModal);
+      document.removeEventListener("mousedown", clickOutsideModal);
+    }
+    replayBtn.onclick = () => { closeModal(); resetGame(); };
+    quitBtn.onclick = () => { window.location.reload(); };
+    function resetGame() {
+      gameScreen.style.display = "none";
+      formWrapper.style.display = "flex";
+      message.textContent = "";
+      message.className = "";
+      board = [];
+      boxes.forEach((box) => {
+        box.textContent = "";
+        box.classList.remove("disabled", "x", "o");
+      });
+      currentPlayer = "X";
+      gameActive = false;
+      playerNames = {};
+    }
+
+    // Initial UI setup
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(() => modeSelectionWrapper.classList.add("visible"), 150);
+      document.getElementById("welcomeHeader").style.display = "block";
+    });
+    multiplayerBtn.addEventListener("click", () => { document.getElementById("welcomeHeader").style.display = "none"; });
+    vsComputerBtn.addEventListener("click", () => { document.getElementById("welcomeHeader").style.display = "none"; });
+
+    // -------------- PROFILE PANEL --------------
+    function loadProfileName() {
+      const name = localStorage.getItem('ticTacToeProfileName') || 'Guest';
+      profileNameInput.value = name;
+    }
+    loadProfileName();
+    profileBtn.addEventListener('click', function (e) {
+      profilePanel.classList.remove('hidden');
+      loadProfileName();
+      setTimeout(() => profileNameInput.focus(), 80);
+      e.stopPropagation();
+    });
+    saveProfileBtn.addEventListener('click', function () {
+      let name = profileNameInput.value.trim();
+      if (!name) name = 'Guest';
+      localStorage.setItem('ticTacToeProfileName', name);
+      profilePanel.classList.add('hidden');
+    });
+    closeProfileBtn.addEventListener('click', function () { profilePanel.classList.add('hidden'); });
+    document.addEventListener('mousedown', function (e) {
+      if (!profilePanel.classList.contains('hidden') &&
+        !profilePanel.contains(e.target) &&
+        e.target !== profileBtn) {
+        profilePanel.classList.add('hidden');
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !profilePanel.classList.contains('hidden')) {
+        profilePanel.classList.add('hidden');
+      }
+    });
+
+    // -------------- SETTINGS PANEL --------------
+    settingsBtn.addEventListener("click", () => {
+      enableHintsSelect.value = localStorage.getItem("enableHints") === "false" ? "no" : "yes";
+      soundSelect.value = localStorage.getItem("soundMuted") === "true" ? "off" : "on";
+      autoRestartSelect.value = localStorage.getItem("autoRestart") === "false" ? "off" : "on";
+      sidebarMenu.classList.remove("open");
+      settingsPanel.classList.remove("hidden");
+    });
+    saveSettingsBtn.addEventListener("click", () => {
+      localStorage.setItem(
+        "enableHints",
+        enableHintsSelect.value === "yes" ? "true" : "false"
+      );
+      localStorage.setItem(
+        "soundMuted",
+        soundSelect.value === "off" ? "true" : "false"
+      );
+      localStorage.setItem(
+        "autoRestart",
+        autoRestartSelect.value === "on" ? "true" : "false"
+      );
+      setSoundMute(soundSelect.value === "off");
+      settingsPanel.classList.add("hidden");
+    });
+    cancelSettingsBtn.addEventListener("click", () =>
+      settingsPanel.classList.add("hidden")
+    );
+    quitBtnSettings && quitBtnSettings.addEventListener("click", () => {
+      sidebarMenu.classList.remove('open');
+      window.location.reload();
+    });
+
+    // -------------- HOW TO PLAY MODAL --------------
+    rulesBtn.addEventListener("click", () => {
+      howToPlayModal.classList.remove("hidden");
+      sidebarMenu.classList.remove("open");
+      closeHowToPlay.focus();
+    });
+    closeHowToPlay.addEventListener("click", () => {
+      howToPlayModal.classList.add("hidden");
+    });
+    window.addEventListener("keydown", (e) => {
+      if (!howToPlayModal.classList.contains("hidden") && e.key === "Escape") {
+        howToPlayModal.classList.add("hidden");
+      }
+    });
+    howToPlayModal.addEventListener("mousedown", function (e) {
+      if (e.target === howToPlayModal) {
+        howToPlayModal.classList.add("hidden");
+      }
+    });
+
+    // -------------- ABOUT MODAL --------------
+    aboutBtn.addEventListener("click", () => {
+      aboutModal.classList.remove("hidden");
+      sidebarMenu.classList.remove("open");
+    });
+    closeAboutBtn.addEventListener("click", () => {
+      aboutModal.classList.add("hidden");
+    });
+    window.addEventListener("keydown", (e) => {
+      if (!aboutModal.classList.contains("hidden") && e.key === "Escape") {
+        aboutModal.classList.add("hidden");
+      }
+    });
+
+
+  </script>
+</body>
+
+</html>
